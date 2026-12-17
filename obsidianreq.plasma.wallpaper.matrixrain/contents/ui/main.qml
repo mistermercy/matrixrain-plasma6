@@ -1,12 +1,14 @@
 import QtQuick 2.15
 import QtQuick.Effects
 import org.kde.plasma.plasmoid 2.0
+import QtQuick.Window
+
 
 WallpaperItem {
     id: main
     anchors.fill: parent
 
-    readonly property bool isTargetScreen: Screen.name === "DP-2"
+    readonly property bool isTargetScreen: (typeof Screen !== "undefined" && Screen.name === "DP-1")
     readonly property bool showBgImage: isTargetScreen && backgroundImage.source.toString() !== ""
 
     property int fontSize:       main.configuration.fontSize       !== undefined ? main.configuration.fontSize       : 16
