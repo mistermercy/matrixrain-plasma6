@@ -12,25 +12,24 @@ KirigamiLayouts.FormLayout {
     RowLayout {
     Kirigami.FormData.label: i18n("Background image:")
 
-    TextField {
+    QC.TextField {
         id: imagePathField
         Layout.fillWidth: true
         placeholderText: i18n("None (use solid background color)")
     }
 
-    Button {
+    QC.Button {
         icon.name: "document-open"
         text: i18n("Browse...")
         onClicked: imageDialog.open()
     }
 
-    Button {
+    QC.Button {
         icon.name: "edit-clear"
         visible: imagePathField.text !== ""
         onClicked: imagePathField.text = ""
-        }
     }
-
+}
     
     FileDialog {
         id: imageDialog
