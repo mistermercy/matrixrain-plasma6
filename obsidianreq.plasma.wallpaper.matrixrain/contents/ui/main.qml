@@ -45,6 +45,52 @@ WallpaperItem {
         return s || "?"
     }
 
+        property var collisionGrid: []
+
+        function buildCollisionMap() {
+            // Read pixel data once and convert to a fast boolean grid
+            var imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+            var sz = main.fontSize // Match the exact cell size variable in main.qml
+            var cols = Math.ceil(canvas.width / sz)
+            var rows = Math.ceil(canvas.height / sz)
+            var grid = new Array(cols)
+        
+            for (var c = 0; c < cols; c++) {
+                grid[c] = new Array(rows)
+                var px = Math.min(canvas.width - 1, Math.floor((c + 0.5) * sz))
+                for (var r = 0; r < rows; r++) {
+                    var py = Math.min(canvas.height - 1, Math.floor((r + 0.5) * sz))
+                    var idx = (py * canvas.width + px) * 4
+        
+                    var red   = imgData[idx]
+                    var green = imgData[idx + 1]
+                    var blue  = imgData[idx + 2]
+                    var alpha = imgData[idx + 3]
+        
+                    // Treat pure black (#000000) or transparent pixels as empty space;
+                    // any pixel brighter than ~8% (R+G+B > 20) acts as a solid surface
+                    grid[c][r] = (alpha > 128) && ((red + green + blue) > 20)
+                }
+    }
+
+    collisionGrid = grid
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+        }
+
+        Connections {
+        target: main.configuration
+        function onBackgroundImageChanged() {
+            var src = main.configuration.backgroundImage
+            if (src && src.toString() !== "") {
+                canvas.loadImage(src)
+            } else {
+                main.collisionGrid = []
+            }
+        }
+    }
+
+
     // Background is its own Rectangle so the Canvas can stay transparent.
     // A transparent Canvas is required for the MultiEffect glow below: the
     // shadow (halo) effect uses source alpha as a mask — if the Canvas were
@@ -67,6 +113,22 @@ WallpaperItem {
     Canvas {
         id: canvas
         anchors.fill: parent
+
+        onImageLoaded: buildCollisionMap()
+        Component.onCompleted: {
+            initDrops()
+            var src = main.configuration.backgroundImage
+            if (src && src.toString() !== "") loadImage(src)
+        }
+        onWidthChanged: {
+            initDrops()
+            buildCollisionMap()
+        }
+        onHeightChanged: {
+            initDrops()
+            buildCollisionMap()
+        }
+
         renderStrategy: Canvas.Threaded
         // Hidden because the MultiEffect below renders the canvas content
         // (and adds the glow halo). The Canvas still paints to its texture.
@@ -305,6 +367,34 @@ WallpaperItem {
                     var jitDelta = jitter > 0 ? (Math.random() - 0.5) * 2 * jitter : 0
                     var advance  = columnSpeeds[i] + jitDelta
                     if (advance < 0) advance = 0
+
+                    var nextRow = Math.floor(newPos)
+                    var hitImage = false
+                    
+                    if (main.collisionGrid.length > 0 && i < main.collisionGrid.length && nextRow >= 0 && nextRow < main.collisionGrid[i].length) {
+                        // Map (col, row) based on rain direction (dir 0 = down, 1 = up, 2 = left, 3 = right)
+                        var checkCol = (dir === 0 || dir === 1) ? i : (dir === 2 ? nextRow : rows - 1 - nextRow)
+                        var checkRow = (dir === 0) ? nextRow : (dir === 1 ? rows - 1 - nextRow : i)
+                    
+                        if (main.collisionGrid[checkCol] && main.collisionGrid[checkCol][checkRow]) {
+                            hitImage = true
+                        }
+                    }
+                    
+                    if (newPos >= rows || hitImage) {
+                        if (rd > 0) {
+                            drops[i][d]             = 0
+                            columnLastHeadRow[i][d] = -1
+                            columnCooldowns[i][d]   = (Math.random() * (rd + 1)) | 0
+                        } else {
+                            drops[i][d]             = 0
+                            columnLastHeadRow[i][d] = -1
+                        }
+                    } else {
+                        drops[i][d] = newPos
+                    }
+
+
                     var newPos = drops[i][d] + advance
                     if (newPos >= rows) {
                         if (rd > 0) {
