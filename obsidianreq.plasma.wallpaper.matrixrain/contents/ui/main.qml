@@ -413,10 +413,6 @@ WallpaperItem {
 
             ctx.globalAlpha = 1.0
         }
-
-        Component.onCompleted: initDrops()
-        onWidthChanged:  initDrops()
-        onHeightChanged: initDrops()
     }
 
     // GPU glow: renders the canvas plus a blurred halo behind sharp glyphs.
