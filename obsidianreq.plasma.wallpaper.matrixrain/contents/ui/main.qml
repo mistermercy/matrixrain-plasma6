@@ -150,9 +150,9 @@ WallpaperItem {
             ctx.clearRect(0, 0, width, height);
 
             // 3. Verify the image is ready, then draw it as the base layer
-            if (isImageLoaded(root.wallpaperSource)) {
+            if (isImageLoaded(main.wallpaperSource)) {
                 // Draws stretched to fill; see below for PreserveAspectCrop math
-                ctx.drawImage(root.wallpaperSource, 0, 0, width, height);
+                ctx.drawImage(main.wallpaperSource, 0, 0, width, height);
             }
 
             // 4. Draw effects or apply blend modes on top of the image
