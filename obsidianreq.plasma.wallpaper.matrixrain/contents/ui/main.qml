@@ -47,7 +47,7 @@ WallpaperItem {
 
     property var collisionGrid: []
 
-    function buildCollisionMap() {
+        function buildCollisionMap() {
         var src = backgroundImage.source
         if (!src || src.toString() === "" || !canvas.isImageLoaded(src) ||
             canvas.width <= 0 || canvas.height <= 0 ||
@@ -61,7 +61,6 @@ WallpaperItem {
 
         ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-        // Match Image.PreserveAspectCrop scaling so pixel coordinates align 1:1
         var imgRatio = backgroundImage.sourceSize.width / backgroundImage.sourceSize.height
         var canvasRatio = canvas.width / canvas.height
         var drawW, drawH, offsetX, offsetY
@@ -86,21 +85,30 @@ WallpaperItem {
         var rows = Math.ceil(canvas.height / sz)
         var grid = new Array(cols)
 
+        // Sample 9 points (3x3) inside each character cell so thin edges never clip
+        var offsets = [0.15, 0.5, 0.85]
+
         for (var c = 0; c < cols; c++) {
             grid[c] = new Array(rows)
-            var px = Math.min(canvas.width - 1, Math.floor((c + 0.5) * sz))
             for (var r = 0; r < rows; r++) {
-                var py = Math.min(canvas.height - 1, Math.floor((r + 0.5) * sz))
-                var idx = (py * canvas.width + px) * 4
+                var hit = false
+                for (var ox = 0; ox < 3 && !hit; ox++) {
+                    var px = Math.min(canvas.width - 1, Math.floor((c + offsets[ox]) * sz))
+                    for (var oy = 0; oy < 3 && !hit; oy++) {
+                        var py = Math.min(canvas.height - 1, Math.floor((r + offsets[oy]) * sz))
+                        var idx = (py * canvas.width + px) * 4
 
-                var red   = imgData[idx]
-                var green = imgData[idx + 1]
-                var blue  = imgData[idx + 2]
-                var alpha = imgData[idx + 3]
+                        var red   = imgData[idx]
+                        var green = imgData[idx + 1]
+                        var blue  = imgData[idx + 2]
+                        var alpha = imgData[idx + 3]
 
-                // Pure black (#000000) or transparent pixels are empty space;
-                // pixels brighter than R+G+B > 20 act as solid collision surfaces
-                grid[c][r] = (alpha > 128) && ((red + green + blue) > 20)
+                        if ((alpha > 64) && ((red + green + blue) > 5)) {
+                            hit = true
+                        }
+                    }
+                }
+                grid[c][r] = hit
             }
         }
 
@@ -108,6 +116,7 @@ WallpaperItem {
         ctx.clearRect(0, 0, canvas.width, canvas.height)
         canvas.needsClear = true
     }
+
 
     Rectangle {
         id: bgRect
