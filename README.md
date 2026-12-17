@@ -2,7 +2,8 @@
 
 Provides a Matrix-esque "code rainfall" background wallpaper for Plasma 6, with some fun customizations.
 
-![screenshot.png](screenshot.png)
+<img width="2553" height="1013" alt="Screenshot" src="https://github.com/user-attachments/assets/ee9894b1-ed9e-4d7e-928c-3df9aa683cd2" />
+
 
 ## Features
 
