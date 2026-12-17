@@ -55,16 +55,20 @@ WallpaperItem {
         color: main.bgColor
     }
 
-    Image {
-        anchors.fill: parent
-        source: "file:///~/Downloads/output.png"
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-    }
-
     Canvas {
         id: canvas
         anchors.fill: parent
+
+        // 1. Request the image when the Canvas initializes
+        Component.onCompleted: {
+            loadImage(root.wallpaperSource);
+        }
+
+        // 2. Trigger a repaint once the image is decoded and ready
+        onImageLoaded: {
+            requestPaint();
+        }
+
         renderStrategy: Canvas.Threaded
         // Hidden because the MultiEffect below renders the canvas content
         // (and adds the glow halo). The Canvas still paints to its texture.
@@ -143,6 +147,28 @@ WallpaperItem {
         }
 
         onPaint: {
+            var ctx = getContext("2d");
+            ctx.clearRect(0, 0, width, height);
+
+            // 3. Verify the image is ready, then draw it as the base layer
+            if (isImageLoaded(root.wallpaperSource)) {
+                // Draws stretched to fill; see below for PreserveAspectCrop math
+                ctx.drawImage(root.wallpaperSource, 0, 0, width, height);
+            }
+
+            // 4. Draw effects or apply blend modes on top of the image
+            ctx.globalCompositeOperation = "overlay";
+            ctx.fillStyle = "rgba(67, 168, 250, 0.6)";
+            ctx.fillRect(0, 0, width, height);
+
+            // Reset composite operation before drawing standard shapes
+            ctx.globalCompositeOperation = "source-over";
+            ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+            ctx.beginPath();
+            ctx.arc(width / 2, height / 2, 100, 0, Math.PI * 2);
+            ctx.fill();
+            
+
             if (drops.length === 0) initDrops()
 
             // Hoist all property reads — with renderStrategy: Threaded these
