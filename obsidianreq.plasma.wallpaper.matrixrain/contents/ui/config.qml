@@ -10,26 +10,27 @@ KirigamiLayouts.FormLayout {
     property alias cfg_backgroundImage: imagePathField.text
 
     RowLayout {
-        Kirigami.FormData.label: i18n("Background image:")
-    
-        QQC2.TextField {
-            id: imagePathField
-            Layout.fillWidth: true
-            placeholderText: i18n("None (use solid background color)")
-        }
-    
-        QQC2.Button {
-            icon.name: "document-open"
-            text: i18n("Browse...")
-            onClicked: imageDialog.open()
-        }
-    
-        QQC2.Button {
-            icon.name: "edit-clear"
-            visible: imagePathField.text !== ""
-            onClicked: imagePathField.text = ""
+    Kirigami.FormData.label: i18n("Background image:")
+
+    TextField {
+        id: imagePathField
+        Layout.fillWidth: true
+        placeholderText: i18n("None (use solid background color)")
+    }
+
+    Button {
+        icon.name: "document-open"
+        text: i18n("Browse...")
+        onClicked: imageDialog.open()
+    }
+
+    Button {
+        icon.name: "edit-clear"
+        visible: imagePathField.text !== ""
+        onClicked: imagePathField.text = ""
         }
     }
+
     
     FileDialog {
         id: imageDialog
