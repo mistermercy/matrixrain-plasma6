@@ -6,13 +6,6 @@ WallpaperItem {
     id: main
     anchors.fill: parent
 
-    Image {
-        anchors.fill: parent
-        source: "file:///~/Downloads/output.png"
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-    }
-
     property int fontSize:       main.configuration.fontSize       !== undefined ? main.configuration.fontSize       : 16
     property int speed:          main.configuration.speed          !== undefined ? main.configuration.speed          : 50
     property int colorMode:      main.configuration.colorMode      !== undefined ? main.configuration.colorMode      : 0
@@ -60,6 +53,13 @@ WallpaperItem {
         id: bgRect
         anchors.fill: parent
         color: main.bgColor
+    }
+
+    Image {
+        anchors.fill: parent
+        source: "file:///~/Downloads/output.png"
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
     }
 
     Canvas {
