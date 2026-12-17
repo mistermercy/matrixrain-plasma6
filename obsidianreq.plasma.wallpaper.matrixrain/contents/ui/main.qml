@@ -313,7 +313,9 @@ WallpaperItem {
                     var prevRow = columnLastHeadRow[i][d]
                     var headRow = drops[i][d] | 0
 
-                    if (headRow !== prevRow) {
+                                        var stopped = columnStopped[i] ? columnStopped[i][d] : false
+
+                    if (!stopped && headRow !== prevRow) {
                         if (lead && prevRow >= 0) {
                             var prevR = ((prevRow % rows) + rows) % rows
                             var ppx, ppy
@@ -338,6 +340,24 @@ WallpaperItem {
 
                         for (var r = startRow; r <= endRow; r++) {
                             var actualRow = ((r % rows) + rows) % rows
+
+                            // Stop painting as soon as we reach a solid image cell
+                            var hitCell = false
+                            if (actualRow > 0 && grid && grid.length > 0) {
+                                var cCol = (dir === 0 || dir === 1) ? i : (dir === 2 ? actualRow : rows - 1 - actualRow)
+                                var cRow = (dir === 0) ? actualRow : (dir === 1 ? rows - 1 - actualRow : i)
+                                if (cCol >= 0 && cCol < grid.length && grid[cCol] &&
+                                    cRow >= 0 && cRow < grid[cCol].length && grid[cCol][cRow]) {
+                                    hitCell = true
+                                }
+                            }
+
+                            if (hitCell) {
+                                if (columnStopped[i]) columnStopped[i][d] = true
+                                stopped = true
+                                break
+                            }
+
                             var px, py
                             switch (dir) {
                                 case 0: px = i * sz;                    py = actualRow * sz; break
@@ -374,6 +394,24 @@ WallpaperItem {
                         }
 
                         columnLastHeadRow[i][d] = headRow
+                    } else if (stopped && headRow !== prevRow) {
+                        // Continue wiping the tail above the impact point until the trail drains completely
+                        if (doWipe) {
+                            for (var r2 = prevRow + 1; r2 <= headRow; r2++) {
+                                var wipeR2 = r2 - colTrailLen
+                                if (wipeR2 >= 0 && wipeR2 < rows) {
+                                    var wpx2, wpy2
+                                    switch (dir) {
+                                        case 0: wpx2 = i * sz;                     wpy2 = wipeR2 * sz; break
+                                        case 1: wpx2 = i * sz;                     wpy2 = (rows - 1 - wipeR2) * sz; break
+                                        case 2: wpx2 = wipeR2 * sz;                wpy2 = i * sz; break
+                                        case 3: wpx2 = (rows - 1 - wipeR2) * sz;   wpy2 = i * sz; break
+                                    }
+                                    ctx.clearRect(wpx2, wpy2, sz, sz)
+                                }
+                            }
+                        }
+                        columnLastHeadRow[i][d] = headRow
                     }
 
                     var jitDelta = jitter > 0 ? (Math.random() - 0.5) * 2 * jitter : 0
@@ -381,43 +419,19 @@ WallpaperItem {
                     if (advance < 0) advance = 0
                     var newPos = drops[i][d] + advance
 
-                    // Check collision with non-black image pixels
-                    var nextRow = Math.floor(newPos)
-                    var hitImage = false
-                    if (nextRow > 0 && grid && grid.length > 0) {
-                        var checkCol = (dir === 0 || dir === 1) ? i : (dir === 2 ? nextRow : rows - 1 - nextRow)
-                        var checkRow = (dir === 0) ? nextRow : (dir === 1 ? rows - 1 - nextRow : i)
-                        if (checkCol >= 0 && checkCol < grid.length &&
-                            grid[checkCol] &&
-                            checkRow >= 0 && checkRow < grid[checkCol].length &&
-                            grid[checkCol][checkRow]) {
-                            hitImage = true
-                        }
-                    }
-
-                    if (newPos >= rows || hitImage) {
-                        if (hitImage) {
-                            var wipeStart = Math.max(0, nextRow - colTrailLen)
-                            for (var clearR = wipeStart; clearR <= nextRow; clearR++) {
-                                var cpx, cpy
-                                switch (dir) {
-                                    case 0: cpx = i * sz;                   cpy = clearR * sz; break
-                                    case 1: cpx = i * sz;                   cpy = (rows - 1 - clearR) * sz; break
-                                    case 2: cpx = clearR * sz;              cpy = i * sz; break
-                                    case 3: cpx = (rows - 1 - clearR) * sz; cpy = i * sz; break
-                                }
-                                ctx.clearRect(cpx, cpy, sz, sz)
-                            }
-                        }
-
+                    // Reset once the drop (and its draining tail if stopped) reaches the bottom
+                    var resetLimit = stopped ? (rows + colTrailLen) : rows
+                    if (newPos >= resetLimit) {
                         drops[i][d]             = 0
                         columnLastHeadRow[i][d] = -1
+                        if (columnStopped[i]) columnStopped[i][d] = false
                         if (rd > 0) {
                             columnCooldowns[i][d] = (Math.random() * (rd + 1)) | 0
                         }
                     } else {
                         drops[i][d] = newPos
                     }
+
                 }
             }
 
