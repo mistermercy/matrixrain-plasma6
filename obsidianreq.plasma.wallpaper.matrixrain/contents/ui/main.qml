@@ -26,7 +26,6 @@ WallpaperItem {
     property bool varSpeed:      main.configuration.varSpeed       !== undefined ? main.configuration.varSpeed       : false
     property int dropsPerColumn: main.configuration.dropsPerColumn !== undefined ? main.configuration.dropsPerColumn : 1
     property int restartDelay:   main.configuration.restartDelay   !== undefined ? main.configuration.restartDelay   : 0
-    readonly property string bgPath: Wallpaper.configuration.backgroundImage || ""
 
     property var palettes: [
         ["#00ff00","#ff00ff","#00ffff","#ff0000","#ffff00","#0000ff"],
@@ -56,33 +55,9 @@ WallpaperItem {
         color: main.bgColor
     }
 
-    Image {
-     id: backgroundImage
-     anchors.fill: parent
-     source: main.configuration.backgroundImage || ""
-     visible: source.toString() !== ""
-     fillMode: Image.PreserveAspectCrop
-     asynchronous: true
- }
-
     Canvas {
         id: canvas
         anchors.fill: parent
-
-        Component.onCompleted: {
-            if (bgPath !== "") {
-                loadImage(bgPath);
-            }
-        }
-        
-        // Also reload if the user picks a new image in settings:
-        onBgPathChanged: {
-            if (bgPath !== "") {
-                loadImage(bgPath);
-            }
-            requestPaint();
-        }
-
         renderStrategy: Canvas.Threaded
         // Hidden because the MultiEffect below renders the canvas content
         // (and adds the glow halo). The Canvas still paints to its texture.
@@ -161,11 +136,11 @@ WallpaperItem {
         }
 
         onPaint: {
-
             if (drops.length === 0) initDrops()
 
             // Hoist all property reads — with renderStrategy: Threaded these
             // cross thread boundaries, so we read them once per paint.
+            var ctx    = getContext("2d")
             var w      = width,  h = height
             var sz     = main.fontSize
             var rows   = rowCount()
