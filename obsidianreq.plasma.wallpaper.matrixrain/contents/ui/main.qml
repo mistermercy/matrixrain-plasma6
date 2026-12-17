@@ -50,7 +50,7 @@ WallpaperItem {
         function buildCollisionMap() {
             // Read pixel data once and convert to a fast boolean grid
             var imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data
-            var sz = main.fontSize // Match the exact cell size variable in main.qml
+            var sz = (main.configuration.fontSize || main.fontSize || 16)
             var cols = Math.ceil(canvas.width / sz)
             var rows = Math.ceil(canvas.height / sz)
             var grid = new Array(cols)
