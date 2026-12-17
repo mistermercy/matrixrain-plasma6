@@ -133,7 +133,7 @@ WallpaperItem {
     Image {
         id: backgroundImage
         anchors.fill: parent
-        source: main.configuration.backgroundImage || ""
+        source: (main.configuration.backgroundImage || "")
         visible: false
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
