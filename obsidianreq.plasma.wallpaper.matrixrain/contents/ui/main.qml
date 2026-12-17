@@ -58,7 +58,7 @@ WallpaperItem {
     Image {
         id: bgImage
         anchors.fill: parent
-        source: root.configuration.backgroundImage
+        source: main.configuration.backgroundImage
         visible: source.toString() !== ""
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
