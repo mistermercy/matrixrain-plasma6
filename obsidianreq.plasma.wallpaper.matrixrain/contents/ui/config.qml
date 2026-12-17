@@ -1,10 +1,45 @@
 pragma ComponentBehavior: Bound
 import QtQuick 2.15
 import QtQuick.Controls 2.15 as QC
+import QtQuick.Dialogs
 import QtQuick.Layouts 1.15
 import org.kde.kirigami.layouts 2.0 as KirigamiLayouts
 
 KirigamiLayouts.FormLayout {
+
+    property alias cfg_backgroundImage: imagePathField.text
+
+    RowLayout {
+        Kirigami.FormData.label: i18n("Background image:")
+    
+        QQC2.TextField {
+            id: imagePathField
+            Layout.fillWidth: true
+            placeholderText: i18n("None (use solid background color)")
+        }
+    
+        QQC2.Button {
+            icon.name: "document-open"
+            text: i18n("Browse...")
+            onClicked: imageDialog.open()
+        }
+    
+        QQC2.Button {
+            icon.name: "edit-clear"
+            visible: imagePathField.text !== ""
+            onClicked: imagePathField.text = ""
+        }
+    }
+    
+    FileDialog {
+        id: imageDialog
+        title: i18n("Select Background Image")
+        nameFilters: ["Image files (*.png *.jpg *.jpeg *.webp *.bmp *.svg)", "All files (*)"]
+        onAccepted: {
+            imagePathField.text = selectedFile
+        }
+    }
+
     anchors.fill: parent
 
     property alias cfg_fontSize:        fontSpin.value
