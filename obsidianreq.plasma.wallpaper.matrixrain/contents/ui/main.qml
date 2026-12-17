@@ -169,6 +169,7 @@ WallpaperItem {
         property var columnSpeeds: []
         property var columnActive: []
         property var columnTrailLengths: []
+        property var columnStopped: []
         property bool needsClear: true
         property int fadeAcc: 0
 
@@ -197,6 +198,24 @@ WallpaperItem {
             columnSpeeds       = []
             columnActive       = []
             columnTrailLengths = []
+            columnStopped      = []
+
+            for (var j = 0; j < cols; j++) {
+                var colDrops = []
+                var colLast  = []
+                var colCool  = []
+                var colStop  = []
+                for (var d = 0; d < dpc; d++) {
+                    colDrops.push((rows / dpc) * d + Math.random() * (rows / dpc))
+                    colLast.push(-1)
+                    colCool.push(0)
+                    colStop.push(false)
+                }
+                drops.push(colDrops)
+                columnLastHeadRow.push(colLast)
+                columnCooldowns.push(colCool)
+                columnStopped.push(colStop)
+
 
             for (var j = 0; j < cols; j++) {
                 var colDrops = []
