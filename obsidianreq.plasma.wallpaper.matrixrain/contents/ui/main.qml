@@ -26,6 +26,7 @@ WallpaperItem {
     property bool varSpeed:      main.configuration.varSpeed       !== undefined ? main.configuration.varSpeed       : false
     property int dropsPerColumn: main.configuration.dropsPerColumn !== undefined ? main.configuration.dropsPerColumn : 1
     property int restartDelay:   main.configuration.restartDelay   !== undefined ? main.configuration.restartDelay   : 0
+    readonly property string bgPath: Wallpaper.configuration.backgroundImage || ""
 
     property var palettes: [
         ["#00ff00","#ff00ff","#00ffff","#ff0000","#ffff00","#0000ff"],
@@ -67,6 +68,20 @@ WallpaperItem {
     Canvas {
         id: canvas
         anchors.fill: parent
+
+        Component.onCompleted: {
+            if (bgPath !== "") {
+                loadImage(bgPath);
+            }
+        }
+        
+        // Also reload if the user picks a new image in settings:
+        onBgPathChanged: {
+            if (bgPath !== "") {
+                loadImage(bgPath);
+            }
+            requestPaint();
+        }
 
         renderStrategy: Canvas.Threaded
         // Hidden because the MultiEffect below renders the canvas content
@@ -146,6 +161,11 @@ WallpaperItem {
         }
 
         onPaint: {
+
+            if (bgPath !== "" && isImageLoaded(bgPath)) {
+                ctx.drawImage(bgPath, 0, 0, width, height);
+            }
+
             var ctx = getContext("2d");
             ctx.clearRect(0, 0, width, height);
 
