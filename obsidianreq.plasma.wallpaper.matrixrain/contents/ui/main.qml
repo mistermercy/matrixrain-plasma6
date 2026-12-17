@@ -57,13 +57,13 @@ WallpaperItem {
     }
 
     Image {
-        id: bgImage
-        anchors.fill: parent
-        source: main.configuration.backgroundImage
-        visible: source.toString() !== ""
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-    }
+     id: backgroundImage
+     anchors.fill: parent
+     source: main.configuration.backgroundImage || ""
+     visible: source.toString() !== ""
+     fillMode: Image.PreserveAspectCrop
+     asynchronous: true
+ }
 
     Canvas {
         id: canvas
@@ -162,37 +162,10 @@ WallpaperItem {
 
         onPaint: {
 
-            if (bgPath !== "" && isImageLoaded(bgPath)) {
-                ctx.drawImage(bgPath, 0, 0, width, height);
-            }
-
-            var ctx = getContext("2d");
-            ctx.clearRect(0, 0, width, height);
-
-            // 3. Verify the image is ready, then draw it as the base layer
-            if (isImageLoaded(main.wallpaperSource)) {
-                // Draws stretched to fill; see below for PreserveAspectCrop math
-                ctx.drawImage(main.wallpaperSource, 0, 0, width, height);
-            }
-
-            // 4. Draw effects or apply blend modes on top of the image
-            ctx.globalCompositeOperation = "overlay";
-            ctx.fillStyle = "rgba(67, 168, 250, 0.6)";
-            ctx.fillRect(0, 0, width, height);
-
-            // Reset composite operation before drawing standard shapes
-            ctx.globalCompositeOperation = "source-over";
-            ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-            ctx.beginPath();
-            ctx.arc(width / 2, height / 2, 100, 0, Math.PI * 2);
-            ctx.fill();
-            
-
             if (drops.length === 0) initDrops()
 
             // Hoist all property reads — with renderStrategy: Threaded these
             // cross thread boundaries, so we read them once per paint.
-            var ctx    = getContext("2d")
             var w      = width,  h = height
             var sz     = main.fontSize
             var rows   = rowCount()
