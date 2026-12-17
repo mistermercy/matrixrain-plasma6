@@ -225,10 +225,6 @@ WallpaperItem {
             fadeAcc = 0
         }
 
-            needsClear = true
-            fadeAcc = 0
-        }
-
         Timer {
             id: timer
             interval: 1000 / main.speed
