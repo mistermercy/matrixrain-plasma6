@@ -59,16 +59,6 @@ WallpaperItem {
         id: canvas
         anchors.fill: parent
 
-        // 1. Request the image when the Canvas initializes
-        Component.onCompleted: {
-            loadImage(root.wallpaperSource);
-        }
-
-        // 2. Trigger a repaint once the image is decoded and ready
-        onImageLoaded: {
-            requestPaint();
-        }
-
         renderStrategy: Canvas.Threaded
         // Hidden because the MultiEffect below renders the canvas content
         // (and adds the glow halo). The Canvas still paints to its texture.
