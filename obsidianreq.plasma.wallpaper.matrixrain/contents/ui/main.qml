@@ -6,6 +6,9 @@ WallpaperItem {
     id: main
     anchors.fill: parent
 
+    readonly property bool isTargetScreen: Screen.name === "DP-2"
+    readonly property bool showBgImage: isTargetScreen && backgroundImage.source.toString() !== ""
+
     property int fontSize:       main.configuration.fontSize       !== undefined ? main.configuration.fontSize       : 16
     property int speed:          main.configuration.speed          !== undefined ? main.configuration.speed          : 50
     property int colorMode:      main.configuration.colorMode      !== undefined ? main.configuration.colorMode      : 0
@@ -49,7 +52,7 @@ WallpaperItem {
 
         function buildCollisionMap() {
         var src = backgroundImage.source
-        if (!src || src.toString() === "" || !canvas.isImageLoaded(src) ||
+        if (!main.showBgImage || !canvas.isImageLoaded(src) ||
             canvas.width <= 0 || canvas.height <= 0 ||
             backgroundImage.sourceSize.width <= 0 || backgroundImage.sourceSize.height <= 0) {
             collisionGrid = []
@@ -124,20 +127,33 @@ WallpaperItem {
         color: main.bgColor
     }
 
+    // 2. Source image (hidden so MultiEffect renders the tinted version)
     Image {
         id: backgroundImage
         anchors.fill: parent
         source: main.configuration.backgroundImage || ""
-        visible: source.toString() !== ""
+        visible: false
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         onStatusChanged: {
-            if (status === Image.Ready && source.toString() !== "") {
+            if (status === Image.Ready && main.showBgImage) {
                 canvas.loadImage(source)
-            } else if (source.toString() === "") {
+            } else if (!main.showBgImage) {
                 main.collisionGrid = []
             }
         }
+    }
+
+    // 3. Dynamically tinted image layer (only visible on your target monitor)
+    MultiEffect {
+        anchors.fill: backgroundImage
+        source: backgroundImage
+        visible: main.showBgImage
+        // Colorizes the green pixels to match your rain color while keeping #000000 pure black
+        colorization: 1.0
+        colorizationColor: main.colorMode === 0
+            ? main.singleColor
+            : main.palettes[main.paletteIndex][0]
     }
 
     Canvas {
@@ -147,9 +163,11 @@ WallpaperItem {
         onImageLoaded: buildCollisionMap()
         Component.onCompleted: {
             initDrops()
-            if (backgroundImage.source.toString() !== "") {
+            if (main.showBgImage) {
                 loadImage(backgroundImage.source)
             }
+        }
+
         }
         onWidthChanged: {
             initDrops()
