@@ -169,8 +169,6 @@ WallpaperItem {
                 loadImage(backgroundImage.source)
             }
         }
-
-        }
         onWidthChanged: {
             initDrops()
             buildCollisionMap()
