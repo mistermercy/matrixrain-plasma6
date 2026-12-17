@@ -55,6 +55,15 @@ WallpaperItem {
         color: main.bgColor
     }
 
+    Image {
+        id: bgImage
+        anchors.fill: parent
+        source: root.configuration.backgroundImage
+        visible: source.toString() !== ""
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+    }
+
     Canvas {
         id: canvas
         anchors.fill: parent
