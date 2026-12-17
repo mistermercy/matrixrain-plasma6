@@ -10,7 +10,11 @@ KirigamiLayouts.FormLayout {
     property alias cfg_backgroundImage: imagePathField.text
 
     RowLayout {
-    Kirigami.FormData.label: i18n("Background image:")
+    Layout.fillWidth: true
+
+    QC.Label {
+        text: i18n("Background image:")
+    }
 
     QC.TextField {
         id: imagePathField
