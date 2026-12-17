@@ -184,7 +184,7 @@ WallpaperItem {
                 : Math.floor(canvas.width  / main.fontSize)
         }
 
-        function initDrops() {
+                function initDrops() {
             if (canvas.width <= 0 || canvas.height <= 0) return
             var cols = columnCount()
             var rows = rowCount()
@@ -215,26 +215,16 @@ WallpaperItem {
                 columnLastHeadRow.push(colLast)
                 columnCooldowns.push(colCool)
                 columnStopped.push(colStop)
-
-
-            for (var j = 0; j < cols; j++) {
-                var colDrops = []
-                var colLast  = []
-                var colCool  = []
-                for (var d = 0; d < dpc; d++) {
-                    colDrops.push((rows / dpc) * d + Math.random() * (rows / dpc))
-                    colLast.push(-1)
-                    colCool.push(0)
-                }
-                drops.push(colDrops)
-                columnLastHeadRow.push(colLast)
-                columnCooldowns.push(colCool)
                 columnSpeeds.push(main.varSpeed ? (0.5 + Math.random() * 1.5) : 1.0)
                 columnActive.push(Math.random() * 100 < main.density)
                 columnTrailLengths.push(tMin === tMax
                     ? tMin
                     : tMin + Math.floor(Math.random() * (tMax - tMin + 1)))
             }
+            needsClear = true
+            fadeAcc = 0
+        }
+
             needsClear = true
             fadeAcc = 0
         }
