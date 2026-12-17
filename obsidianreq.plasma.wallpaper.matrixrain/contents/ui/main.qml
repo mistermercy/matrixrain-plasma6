@@ -207,6 +207,50 @@ WallpaperItem {
         }
 
         onPaint: {
+
+                var nextRow = Math.floor(newPos)
+                var hitImage = false
+
+                // Only check collision after the drop has entered the screen (nextRow > 0)
+                if (nextRow > 0 && main.collisionGrid && main.collisionGrid.length > 0) {
+                    var checkCol = (dir === 0 || dir === 1) ? i : (dir === 2 ? nextRow : rows - 1 - nextRow)
+                    var checkRow = (dir === 0) ? nextRow : (dir === 1 ? rows - 1 - nextRow : i)
+
+                    if (checkCol >= 0 && checkCol < main.collisionGrid.length &&
+                        main.collisionGrid[checkCol] &&
+                        checkRow >= 0 && checkRow < main.collisionGrid[checkCol].length &&
+                        main.collisionGrid[checkCol][checkRow]) {
+                        hitImage = true
+                    }
+                }
+
+                if (newPos >= rows || hitImage) {
+                    // If it hit the image early, wipe its remaining trail cleanly
+                    if (hitImage) {
+                        var trailLen = columnTrailLengths ? columnTrailLengths[i][d] : rows
+                        var wipeStart = Math.max(0, nextRow - trailLen)
+                        for (var clearR = wipeStart; clearR <= nextRow; clearR++) {
+                            var cpx, cpy
+                            switch (dir) {
+                                case 0: cpx = i * sz;                  cpy = clearR * sz; break
+                                case 1: cpx = i * sz;                  cpy = (rows - 1 - clearR) * sz; break
+                                case 2: cpx = clearR * sz;             cpy = i * sz; break
+                                case 3: cpx = (rows - 1 - clearR) * sz; cpy = i * sz; break
+                            }
+                            ctx.clearRect(cpx, cpy, sz, sz)
+                        }
+                    }
+
+                    drops[i][d]             = 0
+                    columnLastHeadRow[i][d] = -1
+                    if (rd > 0) {
+                        columnCooldowns[i][d] = (Math.random() * (rd + 1)) | 0
+                    }
+                } else {
+                    drops[i][d] = newPos
+                }
+
+
             if (drops.length === 0) initDrops()
 
             // Hoist all property reads — with renderStrategy: Threaded these
