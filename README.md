@@ -4,6 +4,7 @@ Provides a Matrix-esque "code rainfall" background wallpaper for Plasma 6, with 
 
 This fork adds the option to add an image background which the rain will collide with
 image must have a pure black (#00000) background
+image should be white for best effect as it will tint with the rain color
 
 <img width="2553" height="1013" alt="Screenshot" src="https://github.com/user-attachments/assets/ee9894b1-ed9e-4d7e-928c-3df9aa683cd2" />
 
